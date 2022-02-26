@@ -1,14 +1,15 @@
-from pygame import Rect
+from pygame import Rect, Surface
 from pygame.font import Font
 
 from .renderable import Renderable
 
 class Label(Renderable):
+    surface: Surface | None = None
 
     def __init__(
         self,
         text: str,
-        position: tuple[int, int] | Rect,
+        rect: Rect,
         font: Font,
         color = (0, 0, 0, 255),
         z: int = 1,
@@ -16,16 +17,26 @@ class Label(Renderable):
         background=None,
     ):
         self.text = text
-        self.position = position
+        self.rect = rect
         self.font = font
         self.color = color
         self.antialias = antialias
         self.background = background
         self.z = z
 
-    def render(self, screen):
-        surface = self.font.render(self.text, self.antialias, self.color, self.background)
-        screen.blit(surface, self.position)
+        self._render_surface()
 
-    def size(self) -> tuple[int, int]:
-        return self.font.size(self.text)
+    
+    def _render_surface(self):
+        self.surface = self.font.render(self.text, self.antialias, self.color, self.background)
+        self.rect.size = self.font.size(self.text)
+
+    def set_text(self, text):
+        self.text = text
+        self._render_surface()
+
+    def render(self, screen: Surface):
+        screen.blit(self.surface, self.rect)
+
+    def get_rect(self) -> Rect:
+        return self.rect
