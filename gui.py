@@ -3,10 +3,10 @@ from pygame import Rect
 
 from random import randrange
 
-from renderable import Renderable
-from background import Background
-from rectangle import Rectangle
-from label import Label
+from renderable.renderable import Renderable
+from renderable.background import Background
+from renderable.rectangle import Rectangle
+from renderable.label import Label
 
 class Gui:
     screen: pygame.Surface = None
