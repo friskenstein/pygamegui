@@ -35,7 +35,7 @@ class Label(Renderable):
         self.text = text
         self._render_surface()
 
-    def render(self, screen: Surface):
+    def _render(self, screen: Surface):
         screen.blit(self.surface, self.rect)
 
     def get_rect(self) -> Rect:

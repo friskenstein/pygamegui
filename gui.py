@@ -1,3 +1,4 @@
+from distutils.debug import DEBUG
 import pygame
 from pygame import Rect
 
@@ -9,6 +10,8 @@ from renderable.renderable import Renderable
 from renderable.background import Background
 from renderable.rectangle import Rectangle
 from renderable.label import Label
+
+DEBUG_RENDERED = True
 
 class Gui:
     screen: pygame.Surface = None
@@ -23,6 +26,7 @@ class Gui:
         for renderable in self.render_queue:
             renderable.render(self.screen)
         pygame.display.flip()
+        if DEBUG_RENDERED: print('RENDERED')
 
     def add(self, *elements: Renderable | Clickable):
         for element in elements:
@@ -43,6 +47,7 @@ class Gui:
                 self.clickables.remove(element)
             else:
                 raise Exception('unsupported element type')
+        self.render()
 
     def click(self, pos):
         for clickable in reversed(self.clickables):
@@ -52,6 +57,10 @@ class Gui:
 
     def eventloop(self):
         while True:
+            dirty_renderables = filter(lambda r: r.dirty, self.render_queue)
+            if any(True for _ in dirty_renderables):
+                self.render()
+
             for event in pygame.event.get():
                 if event.type == pygame.MOUSEBUTTONUP:
                     self.click(event.pos)

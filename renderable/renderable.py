@@ -2,7 +2,12 @@
 
 class Renderable:
     z = 0
+    dirty: bool = True
+
+    def render(self, surface):
+        self.dirty = False
+        self._render(surface)
 
     @staticmethod
-    def render():
-        raise Exception('render function of Renderable not defined')
+    def _render(surface):
+        raise Exception('_render function of Renderable not defined')

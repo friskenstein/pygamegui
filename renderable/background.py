@@ -1,3 +1,4 @@
+from pygame import Surface
 from .renderable import Renderable
 
 class Background(Renderable):
@@ -6,5 +7,5 @@ class Background(Renderable):
         self.color = color
         self.z = z
 
-    def render(self, gui_screen):
-        gui_screen.fill(self.color)
+    def _render(self, screen: Surface):
+        screen.fill(self.color)

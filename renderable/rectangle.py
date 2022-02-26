@@ -11,5 +11,5 @@ class Rectangle(Renderable):
         self.radius = radius
         self.z = z
 
-    def render(self, screen):
+    def _render(self, screen):
         draw.rect(screen, self.color, self.rect, self.width, self.radius)
