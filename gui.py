@@ -21,9 +21,12 @@ class Gui:
             renderable.render(self.screen)
         pygame.display.flip()
 
-    def add_to_render_queue(self, renderable: Renderable):
-        self.render_queue.append(renderable)
-        self.render_queue.sort(key=lambda x: x.z)
+    def add(self, element: Renderable):
+        if isinstance(element, Renderable):
+            self.render_queue.append(element)
+            self.render_queue.sort(key=lambda x: x.z)
+        else:
+            raise Exception('unsupported element type')
 
     def eventloop(self):
         while True:
@@ -36,10 +39,10 @@ class Gui:
 if __name__ == '__main__':
     gui = Gui()
     bkg = Background((128,128,128))
-    gui.add_to_render_queue(bkg)
+    gui.add(bkg)
     for i in range(10):
         r = Rect(randrange(1280),randrange(800),randrange(200),randrange(200))
-        gui.add_to_render_queue(Rectangle(Rect(r), width=4))
-    gui.add_to_render_queue(Label('Hello world!', (100,100), pygame.font.Font(pygame.font.match_font('avenirnext'), 16)))
+        gui.add(Rectangle(Rect(r), width=4))
+    gui.add(Label('Hello world!', (100,100), pygame.font.Font(pygame.font.match_font('avenirnext'), 16)))
     gui.render()
     gui.eventloop()
