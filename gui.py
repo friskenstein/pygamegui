@@ -18,6 +18,7 @@ class Gui:
         self.visuals: list[Visual] = []
         self.clickables: list[Clickable] = []
         self.frames: list[Frame] = []
+        self.schedule_render = False
 
     def render(self):
         for frame in self.frames:
@@ -59,6 +60,10 @@ class Gui:
             dirty_visuals = filter(lambda r: r.dirty, self.visuals)
             if any(True for _ in dirty_visuals):
                 self.render()
+        
+            if self.schedule_render:
+                self.render()
+                self.schedule_render = False
 
             for event in pygame.event.get():
                 if event.type == pygame.MOUSEBUTTONUP:

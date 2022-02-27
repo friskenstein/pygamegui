@@ -25,8 +25,9 @@ class Label(Visual):
         self.rect = Rect(0, 0, 0, 0)
         self._render_surface()
 
-        self.parent = parent
+        self.parent = parent  # always Frame
         self.parent.children.append(self)
+        self.parent.gui.visuals.append(self)
         self.z = parent.z + 1 if z is None else z
 
     
@@ -35,12 +36,13 @@ class Label(Visual):
         self.surface = self.font.render(self.text, self.antialias, self.color, self.background)
         self.rect.size = self.font.size(self.text)
 
+    def _render(self, screen: Surface):
+        screen.blit(self.surface, self.rect)
+
     def set_text(self, text):
         self.text = text
         self._render_surface()
-
-    def _render(self, screen: Surface):
-        screen.blit(self.surface, self.rect)
+        self.dirty=True
 
     def get_rect(self) -> Rect:
         return self.rect

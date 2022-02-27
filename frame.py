@@ -60,9 +60,13 @@ class Frame:
         width, height = 0, 0
 
         for child in self.children:  # child is frame or Renderable
+            # move the elemeent to its calculated position
             if isinstance(child, Frame):
-                child.update_size(free_area)
+                child.update_size(free_area)  # treat Frames differently
+            elif isinstance(child, Visual):
+                child.rect.topleft = free_area.topleft
 
+            # calculate position of next element
             if self.direction == 'column':
                 width = child.rect.w if child.rect.w > width else width
                 height += child.rect.h
@@ -76,5 +80,14 @@ class Frame:
         return width, height
 
     def destroy(self):
-        self.parent.children.remove(self)
-        self.gui.render()
+        while self.children:  # cat remove in a for loop
+            self.children[0].destroy()
+        if isinstance(self.parent, Gui):
+            self.parent.frames.remove(self)
+        elif type(self.parent) is type(self):
+            self.parent.children.remove(self)
+
+        self.gui.schedule_render = True
+
+    def get_rect(self) -> Rect:
+        return self.rect
