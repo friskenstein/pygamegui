@@ -1,33 +1,37 @@
 from pygame import Rect, Surface
 from pygame.font import Font
 
-from visual.visual import Renderable
+from visual.visual import Visual
 
-class Label(Renderable):
+class Label(Visual):
     surface: Surface | None = None
 
     def __init__(
         self,
+        parent,
         text: str,
-        rect: Rect,
         font: Font,
         color = (0, 0, 0, 255),
-        z: int = 1,
+        z=None,
         antialias: bool = True,
         background=None,
     ):
         self.text = text
-        self.rect = rect
         self.font = font
         self.color = color
         self.antialias = antialias
         self.background = background
-        self.z = z
 
+        self.rect = Rect(0, 0, 0, 0)
         self._render_surface()
+
+        self.parent = parent
+        self.parent.children.append(self)
+        self.z = parent.z + 1 if z is None else z
 
     
     def _render_surface(self):
+        """Saves self.surface and modifies self.rect size"""
         self.surface = self.font.render(self.text, self.antialias, self.color, self.background)
         self.rect.size = self.font.size(self.text)
 

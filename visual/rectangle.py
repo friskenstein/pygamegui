@@ -1,15 +1,18 @@
-from visual.visual import Renderable
+from visual.visual import Visual
 
-from pygame import draw
+from pygame import Rect, draw
 
-class Rectangle(Renderable):
+class Rectangle(Visual):
     
-    def __init__(self, rect, color=(0,0,0,255), width=0, radius=-1, z=1):
+    def __init__(self, parent, size, color=(0,0,0,255), width=0, radius=-1, z=None):
         self.color = color
-        self.rect = rect
+        self.rect = Rect((0, 0), size)
         self.width = width
         self.radius = radius
-        self.z = z
+
+        self.parent = parent
+        self.parent.children.append(self)
+        self.z = parent.z + 1 if z is None else z
 
     def _render(self, screen):
         draw.rect(screen, self.color, self.rect, self.width, self.radius)

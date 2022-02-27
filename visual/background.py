@@ -1,11 +1,16 @@
-from pygame import Surface
-from visual.visual import Renderable
+from pygame import Surface, Rect
+from visual.visual import Visual
 
-class Background(Renderable):
+class Background(Visual):
 
-    def __init__(self, color=(255, 255, 255), z=0):
+    def __init__(self, parent, color=(255, 255, 255), z=None):
         self.color = color
-        self.z = z
+        self.rect: Rect = Rect(0, 0, 0, 0)
+
+        self.parent = parent
+        self.parent.children.append(self)
+        self.z = parent.z if z is None else z
+
 
     def _render(self, screen: Surface):
         screen.fill(self.color)

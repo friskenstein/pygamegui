@@ -1,10 +1,7 @@
-from pygame import Rect
 
 
-class Renderable:
-    z = 0
+class Visual:
     dirty: bool = True
-    rect: Rect = Rect(0, 0, 0, 0)   # mandatory overridable Rect
 
     def render(self, surface):
         self.dirty = False
@@ -12,4 +9,4 @@ class Renderable:
 
     @staticmethod
     def _render(surface):
-        raise Exception('_render function of Renderable not defined')
+        raise Exception('render method of Visual not defined')
