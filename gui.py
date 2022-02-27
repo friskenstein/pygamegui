@@ -1,9 +1,9 @@
 import pygame
 
-from clickable.clickable import Clickable
+from interactive.clickable import Clickable
 from frame import Frame
 
-from renderable.renderable import Renderable
+from visual.visual import Renderable
 
 DEBUG_RENDERED = True
 

@@ -1,7 +1,7 @@
 from pygame import Rect, Surface
 from pygame.font import Font
 
-from .renderable import Renderable
+from visual.visual import Renderable
 
 class Label(Renderable):
     surface: Surface | None = None

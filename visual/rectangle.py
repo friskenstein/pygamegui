@@ -1,4 +1,4 @@
-from .renderable import Renderable
+from visual.visual import Renderable
 
 from pygame import draw
 

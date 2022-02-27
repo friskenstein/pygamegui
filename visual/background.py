@@ -1,5 +1,5 @@
 from pygame import Surface
-from .renderable import Renderable
+from visual.visual import Renderable
 
 class Background(Renderable):
 
