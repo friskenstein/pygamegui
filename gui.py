@@ -1,15 +1,9 @@
-from distutils.debug import DEBUG
 import pygame
-from pygame import Rect
-
-from random import randrange
 
 from clickable.clickable import Clickable
+from frame import Frame
 
 from renderable.renderable import Renderable
-from renderable.background import Background
-from renderable.rectangle import Rectangle
-from renderable.label import Label
 
 DEBUG_RENDERED = True
 
@@ -17,6 +11,7 @@ class Gui:
     screen: pygame.Surface = None
     render_queue: list[Renderable] = []
     clickables: list[Clickable] = []
+    frames: list[Frame] = []
 
     def __init__(self, width: int = 1280, height: int = 800):
         pygame.init()

@@ -1,8 +1,10 @@
+from pygame import Rect
 
 
 class Renderable:
     z = 0
     dirty: bool = True
+    rect: Rect = Rect(0, 0, 0, 0)   # mandatory overridable Rect
 
     def render(self, surface):
         self.dirty = False
