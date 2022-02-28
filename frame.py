@@ -11,9 +11,6 @@ from visual.visual import Visual
 
 class Frame:
 
-    size: Literal['parent', 'children', 'set'] = 'children'
-    direction: Literal['column', 'row'] = 'column'
-
     """
     position = 'static'  # fixed (rel to gui.screen.get_rect())
                          # relative, absolute, sticky
@@ -24,7 +21,7 @@ class Frame:
     height = '100%'
     """
 
-    def __init__(self, parent: 'Frame' | Gui) -> None:
+    def __init__(self, parent: 'Frame' | Gui, **kwargs) -> None:
         self.children: list['Frame' | Visual] = []
         self.rect: Rect = Rect(0, 0, 0, 0)  #  all have a mutable master Rect repr the REAL area
 
@@ -34,6 +31,12 @@ class Frame:
 
         if isinstance(parent, Gui): self.gui.frames.append(self)
         elif type(parent) is type(self): parent.children.append(self)
+
+        """Optional keyword arguments"""
+        self.size: Literal['parent', 'children', 'fixed'] = kwargs.get('size', 'children')
+        self.direction: Literal['column', 'row'] = kwargs.get('direction', 'column')
+        self.alignx = kwargs.get('alignx', 'left')
+        self.aligny = kwargs.get('aligny', 'top')
 
     """
     # Decided not to use this.
@@ -50,14 +53,17 @@ class Frame:
         if self.size == 'children':
             self.rect.topleft = free_area.topleft
             self.rect.size = self.children_size(free_area)
-        """
+        
         if self.size == 'parent':
             self.rect.topleft = free_area.topleft
-            self.rect.size = free_area.size
-        """
+            self.rect.size = self.parent.get_rect().size
+            # call this to keep the process going, but ignore the size
+            # re set size but children can make it overflow
+            self.children_size(free_area, width=self.rect.w, height=self.rect.h)
 
-    def children_size(self, free_area: Rect):
-        width, height = 0, 0
+
+    def children_size(self, free_area: Rect, width=0, height=0):
+        intw, inth = 0, 0  # internal / minimal
 
         for child in self.children:  # child is frame or Renderable
             # move the elemeent to its calculated position
@@ -68,16 +74,27 @@ class Frame:
 
             # calculate position of next element
             if self.direction == 'column':
-                width = child.rect.w if child.rect.w > width else width
-                height += child.rect.h
+                intw = child.rect.w if child.rect.w > intw else intw
+                inth += child.rect.h
                 free_area.move_ip(0, child.rect.h)
                 
             elif self.direction == 'row':
-                width += child.rect.w
-                height = child.rect.h if child.rect.h > height else height
+                intw += child.rect.w
+                inth = child.rect.h if child.rect.h > inth else inth
                 free_area.move_ip(child.rect.w, 0)
 
-        return width, height
+        """ do another loop to align items"""
+        for child in self.children:
+            if self.aligny == 'mid' and self.direction == 'row':
+                child.rect.move_ip(0, (height-child.rect.h)/2)
+            if self.aligny == 'mid' and self.direction == 'column':
+                child.rect.move_ip(0, (height-inth)/2)
+            if self.alignx == 'center' and self.direction == 'row':
+                child.rect.move_ip((width-intw)/2, 0)  # will move left if it has overflown TODO do I want to max(0, ...)?
+            if self.alignx == 'center' and self.direction == 'column':
+                child.rect.move_ip((width-child.rect.w)/2, 0)
+
+        return max(width, intw), max(height, inth)
 
     def destroy(self):
         while self.children:  # cat remove in a for loop

@@ -9,6 +9,7 @@ class Background(Visual):
 
         self.parent = parent
         self.parent.children.append(self)
+        self.parent.gui.visuals.append(self)
         self.z = parent.z if z is None else z
 
 

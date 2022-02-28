@@ -20,9 +20,12 @@ class Gui:
         self.frames: list[Frame] = []
         self.schedule_render = False
 
+    def get_rect(self) -> Rect:
+        return self.screen.get_rect()
+
     def render(self):
         for frame in self.frames:
-            frame.update_size(self.screen.get_rect())
+            frame.update_size(self.get_rect())
         for visual in self.visuals:
             visual.render(self.screen)
         pygame.display.flip()
