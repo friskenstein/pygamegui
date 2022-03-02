@@ -6,12 +6,16 @@ class Clickable:
     def event(self):
         raise Exception('clickable event not defined')
 
-    def __init__(self, gui, rect, z=0, event=None) -> None:
-        self.rect: Rect = rect
-        self.z = z
-        if event: self.event = event
-        self.gui = gui if type(gui).__name__ == 'Gui' else gui.gui  # can give another type that has a gui prop
-        self.gui.clickables.append(self)
+    def __init__(self, host, rect=None, z=None, event=None) -> None:
+
+        self.host = host
+        self.host.parasites.append(self)
+        self.gui = host if type(host).__name__ == 'Gui' else host.gui  # if host is Frame or Visual
+        self.rect = host.rect if rect is None else rect
+        self.z = host.z if z is None else z
+        self.event = event
+
+        self.gui.add(self)
 
     def test(self, pos: tuple[int, int]):
         return self.rect.collidepoint(pos)
@@ -19,5 +23,6 @@ class Clickable:
     def set_event(self, event):
         self.event = event
 
-    def destroy(self):
-        self.gui.clickables.remove(self)
+    def destroy(self, render=True):
+        self.host.parasites.remove(self)  # remove itself ?
+        self.gui.remove(self, render=render)

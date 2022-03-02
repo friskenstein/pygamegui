@@ -3,14 +3,13 @@ from visual.visual import Visual
 
 class Background(Visual):
 
-    def __init__(self, parent, color=(255, 255, 255), z=None):
+    def __init__(self, frame, color=(255, 255, 255), z=None):
         self.color = color
         self.rect: Rect = Rect(0, 0, 0, 0)
+        self.z = frame.z if z is None else z
 
-        self.parent = parent
-        self.parent.children.append(self)
-        self.parent.gui.visuals.append(self)
-        self.z = parent.z if z is None else z
+
+        super().__init__(frame)
 
 
     def _render(self, screen: Surface):

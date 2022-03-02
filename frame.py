@@ -27,10 +27,12 @@ class Frame:
 
         self.parent = parent
         self.gui = parent if isinstance(parent, Gui) else parent.gui   # inherit gui from parent
-        self.z = 0 if isinstance(parent, Gui) else parent.z + 1   # parent z + 1
+        self.z = parent.z + 1   # 0 if isinstance(parent, Gui) else parent.z + 1  === Gui has z now
 
         if isinstance(parent, Gui): self.gui.frames.append(self)
         elif type(parent) is type(self): parent.children.append(self)
+
+        self.parasites = []
 
         """Optional keyword arguments"""
         self.size: Literal['parent', 'children', 'fixed'] = kwargs.get('size', 'children')
@@ -97,12 +99,16 @@ class Frame:
         return max(width, intw), max(height, inth)
 
     def destroy(self):
-        while self.children:  # cat remove in a for loop
+        while self.children:  # can't remove() in a for loop
             self.children[0].destroy()
-        if isinstance(self.parent, Gui):
+
+        if isinstance(self.parent, Gui):        # dedicated remove methods could solve this nicer
             self.parent.frames.remove(self)
         elif type(self.parent) is type(self):
             self.parent.children.remove(self)
+
+        for parasite in self.parasites:
+            parasite.destroy(render=False)
 
         self.gui.schedule_render = True
 

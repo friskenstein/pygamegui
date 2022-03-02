@@ -2,7 +2,18 @@
 
 class Visual:
     dirty: bool = True
-    parent = None  # Frame
+    frame = None
+    gui = None
+    rect = None
+
+
+    def __init__(self, frame) -> None:
+        self.frame = frame
+        self.frame.children.append(self)  # TODO DONT ACCESS INTERNALS - USE EXPOSED METHOD .add
+        self.gui = frame.gui
+        self.gui.add(self)   # TODO LIKE THIS!
+
+        self.parasites = []  # Clickable
 
     def render(self, surface):
         self.dirty = False
@@ -13,8 +24,14 @@ class Visual:
         raise Exception('render method of Visual not defined')
 
     def destroy(self):
-        self.parent.children.remove(self)
-        self.parent.gui.visuals.remove(self)
+        self.frame.children.remove(self)
+        self.gui.remove(self, render=False)
+        # don't render because might remove a lot of elements at once recursively
         # dirty flag has no effect here since it is no longer in gui.visuals
-        self.parent.gui.schedule_render = True
-        
+        self.gui.schedule_render = True
+
+        for parasite in self.parasites:
+            parasite.destroy(render=False)
+
+    def get_rect(self):
+        return self.rect
