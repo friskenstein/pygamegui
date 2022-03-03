@@ -1,4 +1,4 @@
-
+from pygame import Rect
 
 class Visual:
     dirty: bool = True
@@ -7,13 +7,19 @@ class Visual:
     rect = None
 
 
-    def __init__(self, frame) -> None:
+    def __init__(self, frame, **kwargs) -> None:
+        size = kwargs.get('size', (0, 0))
+        self.rect = Rect((0, 0), size)
+        self.z = kwargs.get('z', frame.z + 1)  # BEFORE  gui.add()  it uses z to sort
+        self.envelop = kwargs.get('envelop', False)
+        
         self.frame = frame
         self.frame.children.append(self)  # TODO DONT ACCESS INTERNALS - USE EXPOSED METHOD .add
         self.gui = frame.gui
         self.gui.add(self)   # TODO LIKE THIS!
 
         self.parasites = []  # Clickable
+
 
     def render(self, surface):
         self.dirty = False

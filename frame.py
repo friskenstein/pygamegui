@@ -22,12 +22,13 @@ class Frame:
     """
 
     def __init__(self, parent: 'Frame' | Gui, **kwargs) -> None:
-        self.children: list['Frame' | Visual] = []
-        self.rect: Rect = Rect(0, 0, 0, 0)  #  all have a mutable master Rect repr the REAL area
-
         self.parent = parent
         self.gui = parent if isinstance(parent, Gui) else parent.gui   # inherit gui from parent
-        self.z = parent.z + 1   # 0 if isinstance(parent, Gui) else parent.z + 1  === Gui has z now
+        
+        self.children: list['Frame' | Visual] = []
+        
+        self.rect: Rect = kwargs.get('rect', Rect(0, 0, 0, 0))  #  all have a mutable master Rect repr the REAL area
+        self.z = kwargs.get('z', parent.z + 1)   # 0 if isinstance(parent, Gui) else parent.z + 1  === Gui has z now
 
         if isinstance(parent, Gui): self.gui.frames.append(self)
         elif type(parent) is type(self): parent.children.append(self)
@@ -39,6 +40,7 @@ class Frame:
         self.direction: Literal['column', 'row'] = kwargs.get('direction', 'column')
         self.alignx = kwargs.get('alignx', 'left')
         self.aligny = kwargs.get('aligny', 'top')
+        self.envelop = kwargs.get('envelop', False)
 
     """
     # Decided not to use this.
@@ -52,6 +54,7 @@ class Frame:
     """
 
     def update_size(self, free_area: Rect):
+        # PACK
         if self.size == 'children':
             self.rect.topleft = free_area.topleft
             self.rect.size = self.children_size(free_area)
@@ -63,11 +66,16 @@ class Frame:
             # re set size but children can make it overflow
             self.children_size(free_area, width=self.rect.w, height=self.rect.h)
 
+        # FIXED
+        if self.size == 'fixed':
+            # rect stays the same
+            self.children_size(free_area, width=self.rect.w, height=self.rect.h)
+
 
     def children_size(self, free_area: Rect, width=0, height=0):
         intw, inth = 0, 0  # internal / minimal
 
-        for child in self.children:  # child is frame or Renderable
+        for child in self.children:  # child is frame or Visual
             # move the elemeent to its calculated position
             if isinstance(child, Frame):
                 child.update_size(free_area)  # treat Frames differently
@@ -77,11 +85,11 @@ class Frame:
             # calculate position of next element
             if self.direction == 'column':
                 intw = child.rect.w if child.rect.w > intw else intw
-                inth += child.rect.h
+                inth += child.rect.h if not child.envelop else 0
                 free_area.move_ip(0, child.rect.h)
                 
             elif self.direction == 'row':
-                intw += child.rect.w
+                intw += child.rect.w if not child.envelop else 0
                 inth = child.rect.h if child.rect.h > inth else inth
                 free_area.move_ip(child.rect.w, 0)
 

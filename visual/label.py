@@ -1,33 +1,21 @@
 from pygame import Rect, Surface
 from pygame.font import Font
 
+from frame import Frame
 from visual.visual import Visual
 
 class Label(Visual):
     surface: Surface | None = None
 
-    def __init__(
-        self,
-        frame,
-        text: str,
-        font: Font,
-        color = (0, 0, 0, 255),
-        z=None,
-        antialias: bool = True,
-        background=None,
-    ):
+    def __init__(self, frame: Frame, text: str, font: Font, **kwargs):
         self.text = text
         self.font = font
-        self.color = color
-        self.antialias = antialias
-        self.background = background
-        self.z = frame.z + 1 if z is None else z
+        self.color = kwargs.get('color', (0, 0, 0, 255))
+        self.antialias = kwargs.get('antialias', True)
+        self.background = kwargs.get('background', None)
 
-        self.rect = Rect(0, 0, 0, 0)
+        super().__init__(frame, **kwargs)
         self._render_surface()
-
-
-        super().__init__(frame)
 
     
     def _render_surface(self):
@@ -41,7 +29,7 @@ class Label(Visual):
     def set_text(self, text):
         self.text = text
         self._render_surface()
-        self.dirty=True
+        self.dirty = True
 
     def get_rect(self) -> Rect:
         return self.rect

@@ -1,15 +1,13 @@
-from pygame import Surface, Rect
+from pygame import Surface
 from visual.visual import Visual
 
 class Background(Visual):
 
-    def __init__(self, frame, color=(255, 255, 255), z=None):
-        self.color = color
-        self.rect: Rect = Rect(0, 0, 0, 0)
-        self.z = frame.z if z is None else z
+    def __init__(self, frame, **kwargs):
+        self.color = kwargs.get('color', (255, 255, 255))
+        kwargs['z'] = kwargs.get('z', frame.z)  # overrride Super default
 
-
-        super().__init__(frame)
+        super().__init__(frame, **kwargs)
 
 
     def _render(self, screen: Surface):
